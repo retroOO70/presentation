@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Годовое собрание Полиэкс 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<!-- Import map: React + allorion-map -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18",
+    "react/jsx-runtime": "https://esm.sh/react@18/jsx-runtime",
+    "react-dom/client": "https://esm.sh/react-dom@18/client",
+    "allorion-map": "https://esm.sh/allorion-map@0.2.9?deps=react@18,react-dom@18"
+  }
+}
+</script>
+<!-- Babel для JSX -->
+<script src="https://unpkg.com/@babel/standalone@7.24.0/babel.min.js"></script>
+
 <style>
   :root {
     --primary-dark: #2B2A29;
@@ -237,7 +252,6 @@
     margin-bottom: 8px;
   }
 
-  /* Построчные карточки достижений */
   .achievement-list-vertical {
     display: flex;
     flex-direction: column;
@@ -279,25 +293,48 @@
     margin-top: 15px;
   }
   .gallery-item {
-  border-radius: 12px;
-  overflow: hidden;
-  aspect-ratio: 4/3;
-  background: #eee;
-  transition: var(--transition);
-  display: flex;
-  width: 100%;
-}
-.gallery-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.5s;
-}
-.gallery-item:hover { transform: scale(1.02); }
-.gallery-item:hover img { transform: scale(1.05); }
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    background: #eee;
+    transition: var(--transition);
+    display: flex;
+    width: 100%;
+  }
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    transition: transform 0.5s;
+  }
+  .gallery-item:hover { transform: scale(1.02); }
+  .gallery-item:hover img { transform: scale(1.05); }
 
-  
+  .photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f0f0f0, #e4e4e4);
+    color: #999;
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 10px;
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+  }
+  .photo-placeholder svg {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 6px;
+    opacity: 0.5;
+  }
 
   .quote {
     background: linear-gradient(135deg, rgba(255,138,36,0.08), rgba(255,77,0,0.08));
@@ -352,6 +389,14 @@
     100% { opacity: 1; }
   }
 
+  /* Карта */
+  #map-root {
+    height: 500px;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
   @media (max-width: 768px) {
     header { height: auto; }
     .nav-container { flex-direction: column; height: auto; padding: 50px 0 15px; gap: 10px; }
@@ -362,8 +407,10 @@
     .section-content { padding: 0 20px; }
     .section.active .section-content { padding-bottom: 20px; }
     .section-header h2 { font-size: 1.1rem; }
+    #map-root { height: 350px; }
   }
 </style>
+<link rel="stylesheet" href="https://esm.sh/allorion-map@0.2.9/style.css">
 </head>
 <body>
 
@@ -428,7 +475,18 @@
   <div id="sales">
     <h1 style="font-size: 1.8rem; margin-bottom: 20px; color: var(--primary-dark); text-align: center;">Продажи</h1>
 
-    <section class="section active" id="kobyakov">
+    <!-- География присутствия (карта) -->
+    <section class="section active" id="geo">
+      <div class="section-header">
+        <h2><span class="icon">0</span> География присутствия</h2>
+        <div class="toggle-icon"></div>
+      </div>
+      <div class="section-content">
+        <div id="map-root"></div>
+      </div>
+    </section>
+
+    <section class="section" id="kobyakov">
       <div class="section-header">
         <h2><span class="icon">1</span> Направление глушение — Кобяков А.С.</h2>
         <div class="toggle-icon"></div>
@@ -494,7 +552,7 @@
 
     <section class="section" id="kazantsev">
       <div class="section-header">
-        <h2><span class="icon">4</span> Направление ПНП, ГРП, РИР, — Казанцев А.С.</h2>
+        <h2><span class="icon">4</span> Направление ПНП, ГРП, РИР — Казанцев А.С.</h2>
         <div class="toggle-icon"></div>
       </div>
       <div class="section-content">
@@ -624,7 +682,6 @@
         <div class="toggle-icon"></div>
       </div>
       <div class="section-content">
-        <!-- СНАЧАЛА СЛОВА -->
         <h3 class="sub-heading">Школа лидеров в направлениях продажи и развитие</h3>
         <div class="achievement-list-vertical">
           <div class="achievement-card fade-in">Модуль 1. Лидерство</div>
@@ -632,7 +689,6 @@
           <div class="achievement-card fade-in">Модуль 3. Продажи и переговоры</div>
           <div class="achievement-card fade-in">Защиты проектов по развитию</div>
         </div>
-        <!-- ПОТОМ ФОТО -->
         <div class="image-gallery">
           <div class="gallery-item fade-in"><img src="images/shkola4.png" alt="Школа лидеров продажи 1"></div>
           <div class="gallery-item fade-in"><img src="images/shkola5.png" alt="Школа лидеров продажи 2"></div>
@@ -640,15 +696,15 @@
         </div>
 
         <h3 class="sub-heading">Школа лидеров производительности</h3>
-<div class="achievement-list-vertical">
-  <div class="achievement-card fade-in">Практико-ориентированное модульное обучение</div>
-  <div class="achievement-card fade-in">Внедрение 2-х проектов: «Управление заявками на испытания образцов», «Управление заявками на лабораторные материалы»</div>
-</div>
-<div class="image-gallery">
-  <div class="gallery-item fade-in"><img src="images/shkola1.png" alt="Школа производительности 1"></div>
-  <div class="gallery-item fade-in"><img src="images/shkola2.png" alt="Школа производительности 2"></div>
-  <div class="gallery-item fade-in"><img src="images/shkola3.png" alt="Школа производительности 3"></div>
-</div>
+        <div class="achievement-list-vertical">
+          <div class="achievement-card fade-in">Практико-ориентированное модульное обучение</div>
+          <div class="achievement-card fade-in">Внедрение 2-х проектов: «Управление заявками на испытания образцов», «Управление заявками на лабораторные материалы»</div>
+        </div>
+        <div class="image-gallery">
+          <div class="gallery-item fade-in"><img src="images/shkola1.png" alt="Школа производительности 1"></div>
+          <div class="gallery-item fade-in"><img src="images/shkola2.png" alt="Школа производительности 2"></div>
+          <div class="gallery-item fade-in"><img src="images/shkola3.png" alt="Школа производительности 3"></div>
+        </div>
 
         <h3 class="sub-heading">Фабрика процессов</h3>
         <div class="achievement-list-vertical">
@@ -695,7 +751,6 @@
   <div id="sam" style="display:none;">
     <h1 style="font-size: 1.8rem; margin-bottom: 20px; color: var(--primary-dark); text-align: center;">САМ — Совет активной молодёжи</h1>
 
-    <!-- 1. Компания в цифрах -->
     <section class="section active" id="sam-numbers">
       <div class="section-header">
         <h2><span class="icon">1</span> Компания в цифрах</h2>
@@ -713,7 +768,6 @@
       </div>
     </section>
 
-    <!-- 2. Зачем компании Совет молодёжи -->
     <section class="section" id="sam-goals">
       <div class="section-header">
         <h2><span class="icon">2</span> Зачем компании Совет молодёжи</h2>
@@ -741,7 +795,6 @@
       </div>
     </section>
 
-    <!-- 3. Основные направления деятельности -->
     <section class="section" id="sam-directions">
       <div class="section-header">
         <h2><span class="icon">3</span> Основные направления деятельности</h2>
@@ -775,7 +828,6 @@
       </div>
     </section>
 
-    <!-- 4. Наука и инновации -->
     <section class="section" id="sam-science">
       <div class="section-header">
         <h2><span class="icon">4</span> Наука и инновации</h2>
@@ -800,7 +852,6 @@
       </div>
     </section>
 
-    <!-- 5. Спорт -->
     <section class="section" id="sam-sport">
       <div class="section-header">
         <h2><span class="icon">5</span> Спорт</h2>
@@ -824,7 +875,6 @@
       </div>
     </section>
 
-    <!-- 6. Участие в региональных, всероссийских мероприятиях -->
     <section class="section" id="sam-events">
       <div class="section-header">
         <h2><span class="icon">6</span> Участие в региональных, всероссийских мероприятиях</h2>
@@ -844,7 +894,6 @@
       </div>
     </section>
 
-    <!-- 7. Благотворительность, волонтёрство -->
     <section class="section" id="sam-charity">
       <div class="section-header">
         <h2><span class="icon">7</span> Благотворительность, волонтёрство</h2>
@@ -868,7 +917,6 @@
       </div>
     </section>
 
-    <!-- 8. Награждение активистов -->
     <section class="section" id="sam-awards">
       <div class="section-header">
         <h2><span class="icon">8</span> Награждение активистов Совета молодёжи</h2>
@@ -941,6 +989,40 @@
     setTimeout(() => s.remove(), 5000);
   }
   setInterval(createSnowflake, 300);
+</script>
+
+<!-- Карта России на React -->
+<script type="text/babel" data-type="module" data-presets="react">
+  import React from "react";
+  import { createRoot } from "react-dom/client";
+  import { ALMap } from "allorion-map";
+
+  function MapWidget() {
+    return (
+      <div style={{ height: "500px", width: "100%" }}>
+        <ALMap
+        tile={{
+        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        minZoom: 2,
+        maxZoom: 13,
+  }}
+          markers={[
+            [56.2294, 58.0105], // Пермь
+            [37.6173, 55.7558], // Москва
+            [30.3351, 59.9343], // Санкт-Петербург
+            [83.7747, 53.3548], // Барнаул
+            [60.5975, 56.8389], // Екатеринбург
+          ]}
+          onRegionClick={({ name, code }) => {
+            console.log("Регион:", name, code);
+          }}
+        />
+      </div>
+    );
+  }
+
+  const root = createRoot(document.getElementById("map-root"));
+  root.render(<MapWidget />);
 </script>
 
 </body>
